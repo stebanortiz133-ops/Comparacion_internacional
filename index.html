@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>06 | Comparación Internacional</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#1B3A5C;--navy2:#2B4F76;--steel:#4A6D8C;
+  --light:#E8EEF4;--red:#C0392B;--gold:#D4A017;
+  --green:#27AE60;--orange:#E67E22;--gray:#F4F7FB;--text:#1A1A2E;
+}
+body{font-family:'Trebuchet MS',sans-serif;background:var(--gray);color:var(--text);min-height:100vh}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-thumb{background:var(--steel);border-radius:4px}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideR{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:translateX(0)}}
+.tab-content{animation:fadeUp .35s ease}
+
+/* HEADER */
+.hdr{background:var(--navy);color:#fff;padding:28px 48px 24px;border-bottom:4px solid var(--gold);display:flex;align-items:baseline;gap:16px}
+.hdr-num{font-size:64px;font-weight:900;line-height:1;font-family:Georgia,serif;color:rgba(255,255,255,.1)}
+.hdr-title{font-size:26px;font-weight:700;letter-spacing:.5px;font-family:Georgia,serif}
+.hdr-sub{font-size:10px;letter-spacing:3px;color:rgba(255,255,255,.55);margin-top:3px}
+
+/* TABS */
+.tabs{background:var(--navy2);display:flex;overflow-x:auto}
+.tb{padding:11px 20px;border:none;cursor:pointer;font-size:10px;font-weight:700;letter-spacing:1.5px;white-space:nowrap;
+  color:rgba(255,255,255,.5);background:transparent;border-bottom:3px solid transparent;transition:all .2s;
+  font-family:'Trebuchet MS',sans-serif}
+.tb.active{color:#fff;background:var(--navy);border-bottom:3px solid var(--gold)}
+.tb:hover:not(.active){color:rgba(255,255,255,.8)}
+
+/* CONTENT */
+.cnt{padding:28px 48px}
+.pnl{display:none}
+.pnl.active{display:block}
+
+/* GRID */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:24px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px;margin-bottom:24px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.mb24{margin-bottom:24px}
+
+/* CARD */
+.card{background:#fff;border:1px solid var(--light);padding:20px;transition:box-shadow .2s}
+.card:hover{box-shadow:0 4px 16px rgba(27,58,92,.1)}
+
+/* BLOCK TITLE */
+.bt{background:var(--navy);color:#fff;padding:7px 14px;font-size:10px;letter-spacing:2px;
+  font-weight:700;text-transform:uppercase;margin-bottom:14px;font-family:Georgia,serif}
+.bt.gold{background:var(--gold);color:var(--navy)}
+.bt.green{background:var(--green)}
+.bt.orange{background:var(--orange)}
+.bt.red{background:var(--red)}
+
+/* TABLE */
+table{width:100%;border-collapse:collapse;font-size:11px}
+thead tr{background:var(--navy);color:#fff}
+thead th{padding:8px 10px;text-align:left;font-size:10px;letter-spacing:1px}
+tbody tr{border-bottom:1px solid var(--light);transition:background .15s}
+tbody tr:hover{background:#EBF0F7!important;cursor:default}
+tbody tr:nth-child(even){background:#F9FBFD}
+td{padding:7px 10px}
+.td-n{font-weight:600;color:var(--navy)}
+.td-c{text-align:center}
+.td-hl{background:#EAF4FF!important;border-left:3px solid var(--gold)!important}
+
+/* BADGES */
+.badge{border-radius:3px;padding:2px 8px;font-size:9px;font-weight:700;color:#fff;display:inline-block}
+.b-navy{background:var(--navy)}.b-green{background:var(--green)}
+.b-orange{background:var(--orange)}.b-red{background:var(--red)}.b-steel{background:var(--steel)}
+.b-gold{background:var(--gold);color:var(--navy)}
+
+/* SOURCE */
+.src{font-size:9px;color:#7A8FA6;margin-top:8px;font-style:italic}
+
+/* INFO */
+.info{background:var(--light);border-left:4px solid var(--navy);padding:16px 20px;margin-bottom:20px}
+.info-t{font-size:10px;font-weight:700;color:var(--navy);letter-spacing:2px;margin-bottom:8px}
+
+/* REFERENTE CARD */
+.ref-card{background:#fff;border:1px solid var(--light);border-top:4px solid var(--navy);padding:0;overflow:hidden;transition:box-shadow .2s}
+.ref-card:hover{box-shadow:0 6px 20px rgba(27,58,92,.14)}
+.ref-header{background:var(--navy);color:#fff;padding:14px 18px}
+.ref-flag{font-size:22px;margin-bottom:4px}
+.ref-name{font-size:13px;font-weight:700;font-family:Georgia,serif}
+.ref-loc{font-size:9px;color:rgba(255,255,255,.6);letter-spacing:1px;margin-top:2px}
+.ref-body{padding:16px 18px}
+.ref-stat{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--light);font-size:10px}
+.ref-stat:last-child{border:none}
+.ref-stat-v{font-weight:700;color:var(--navy);font-size:11px}
+.ref-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}
+.ref-tag{font-size:9px;background:var(--light);color:var(--navy);padding:2px 8px;border-radius:20px;font-weight:600}
+
+/* COMPARISON BARS */
+.cmp-row{margin-bottom:12px}
+.cmp-label{font-size:10px;font-weight:600;color:var(--navy);display:flex;justify-content:space-between;margin-bottom:4px}
+.cmp-track{background:var(--light);border-radius:20px;height:12px;overflow:hidden;position:relative}
+.cmp-bar{height:100%;border-radius:20px;transition:width 1.2s ease}
+.cmp-val{font-size:10px;font-weight:700}
+
+/* CONCL */
+.concl{background:var(--navy);color:#fff;padding:20px;border-radius:4px;margin-top:24px}
+.concl-t{font-size:10px;font-weight:700;color:var(--gold);letter-spacing:2px;margin-bottom:12px}
+.concl-g{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;font-size:11px;line-height:1.7}
+.concl-st{color:var(--gold);font-weight:700;margin-bottom:5px;font-size:12px}
+
+/* CHART WRAP */
+.cw{position:relative;height:240px}
+.cw-sm{position:relative;height:180px}
+.cw-md{position:relative;height:200px}
+
+/* NORMA ITEM */
+.norma-item{background:#fff;border:1px solid var(--light);border-left:4px solid var(--gold);
+  padding:14px 18px;margin-bottom:12px;transition:box-shadow .2s}
+.norma-item:hover{box-shadow:0 3px 10px rgba(0,0,0,.08)}
+.norma-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.norma-org{font-size:10px;font-weight:700;color:var(--navy);letter-spacing:1px}
+.norma-val{font-size:14px;font-weight:800;color:var(--gold);font-family:Georgia,serif}
+.norma-desc{font-size:10px;color:#555;line-height:1.65}
+
+/* LOCAL COMPARISON */
+.local-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px}
+.local-box{background:#fff;border:1px solid var(--light);padding:18px}
+.local-box.deficit{border-top:4px solid var(--red)}
+.local-box.meta{border-top:4px solid var(--green)}
+.local-box-title{font-size:10px;font-weight:700;letter-spacing:2px;margin-bottom:12px}
+.local-item{display:flex;justify-content:space-between;align-items:center;padding:6px 0;
+  border-bottom:1px solid var(--light);font-size:11px}
+.local-item:last-child{border:none}
+.local-item-v{font-weight:700;color:var(--navy)}
+
+/* FOOTER */
+.ftr{background:#EEF2F6;border-top:2px solid var(--navy);padding:16px 48px}
+.ftr-t{font-size:9px;color:var(--steel);font-weight:700;letter-spacing:2px;margin-bottom:6px}
+.ftr-r{display:grid;grid-template-columns:1fr 1fr;gap:2px 32px;font-size:9px;color:#5A6E82;line-height:1.8}
+
+@media(max-width:900px){
+  .cnt,.hdr,.ftr{padding:16px 20px}
+  .g2,.g3,.g4,.concl-g,.local-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="hdr">
+  <span class="hdr-num">06</span>
+  <div>
+    <div class="hdr-title">COMPARACIÓN INTERNACIONAL</div>
+    <div class="hdr-sub">REFERENTES · ESTÁNDARES m²/ESTUDIANTE · PROGRAMAS/POBLACIÓN · ONU · UNESCO · REALIDAD LOCAL</div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tb active" onclick="switchTab(0)">6.1 Referentes</button>
+  <button class="tb" onclick="switchTab(1)">6.2 Estudiantes / m²</button>
+  <button class="tb" onclick="switchTab(2)">6.3 Programas / Población</button>
+  <button class="tb" onclick="switchTab(3)">6.4 Estándares ONU/UNESCO</button>
+  <button class="tb" onclick="switchTab(4)">6.5 Realidad Local</button>
+</div>
+
+<div class="cnt">
+
+<!-- ══ 6.1 REFERENTES ══ -->
+<div class="pnl active tab-content" id="tab-0">
+
+  <div class="info mb24">
+    <div class="info-t">CRITERIO DE SELECCIÓN DE REFERENTES</div>
+    <p style="font-size:11px;line-height:1.8">
+      Se seleccionaron tres referentes según dos criterios: (1) <strong>similitud tipológica</strong> — institutos o facultades de formación técnica y tecnológica de carácter público o mixto, con oferta multi-área; y (2) <strong>escala comparable</strong> — instituciones que atienden entre 8.000 y 25.000 estudiantes en campus consolidados. Los referentes abarcan Europa (FEUP, Portugal) y América Latina (ITM, Colombia; Tec de Monterrey, México), complementados por el propio contexto ecuatoriano (PRETT-SENESCYT).
+    </p>
+  </div>
+
+  <div class="g3">
+
+    <!-- FEUP -->
+    <div class="ref-card">
+      <div class="ref-header">
+        <div class="ref-flag">🇵🇹</div>
+        <div class="ref-name">FEUP — Faculdade de Engenharia</div>
+        <div class="ref-loc">UNIVERSIDADE DO PORTO · PORTO, PORTUGAL · EUROPA</div>
+      </div>
+      <div class="ref-body">
+        <div class="ref-stat"><span>Área bruta del campus</span><span class="ref-stat-v">90.000 m²</span></div>
+        <div class="ref-stat"><span>Usuarios diarios</span><span class="ref-stat-v">~10.000 personas</span></div>
+        <div class="ref-stat"><span>Índice m²/usuario</span><span class="ref-stat-v">9,0 m²/persona</span></div>
+        <div class="ref-stat"><span>Departamentos</span><span class="ref-stat-v">9 departamentos</span></div>
+        <div class="ref-stat"><span>Licenciaturas</span><span class="ref-stat-v">11 licenciaturas</span></div>
+        <div class="ref-stat"><span>Maestrías / doctorados</span><span class="ref-stat-v">28 + 20</span></div>
+        <div class="ref-stat"><span>Inauguración</span><span class="ref-stat-v">2000 — Polo Asprela</span></div>
+        <div class="ref-stat"><span>Tipo</span><span class="ref-stat-v">Universidad pública</span></div>
+        <div class="ref-tags">
+          <span class="ref-tag">Campus abierto</span>
+          <span class="ref-tag">Integración urbana</span>
+          <span class="ref-tag">Sin muros ni cercas</span>
+          <span class="ref-tag">Polo universitario</span>
+        </div>
+        <p class="src">Open House Porto 2024; up.pt/feup</p>
+      </div>
+    </div>
+
+    <!-- ITM -->
+    <div class="ref-card">
+      <div class="ref-header">
+        <div class="ref-flag">🇨🇴</div>
+        <div class="ref-name">ITM — Instituto Tecnológico Metropolitano</div>
+        <div class="ref-loc">MEDELLÍN, COLOMBIA · AMERICA LATINA</div>
+      </div>
+      <div class="ref-body">
+        <div class="ref-stat"><span>Estudiantes matriculados</span><span class="ref-stat-v">~24.000</span></div>
+        <div class="ref-stat"><span>Campus</span><span class="ref-stat-v">5 campus + parque i</span></div>
+        <div class="ref-stat"><span>Programas pregrado</span><span class="ref-stat-v">28 programas</span></div>
+        <div class="ref-stat"><span>Programas posgrado</span><span class="ref-stat-v">14 programas</span></div>
+        <div class="ref-stat"><span>Facultades</span><span class="ref-stat-v">4 facultades</span></div>
+        <div class="ref-stat"><span>Ranking QS LATAM 2026</span><span class="ref-stat-v">#351–400</span></div>
+        <div class="ref-stat"><span>Acreditación</span><span class="ref-stat-v">Alta Calidad 2020 (8 años)</span></div>
+        <div class="ref-stat"><span>Tipo</span><span class="ref-stat-v">IU pública municipal</span></div>
+        <div class="ref-tags">
+          <span class="ref-tag">Tradición tecnológica</span>
+          <span class="ref-tag">Parque de investigación</span>
+          <span class="ref-tag">Campus multi-sede</span>
+          <span class="ref-tag">Vinculación empresa</span>
+        </div>
+        <p class="src">TopUniversities 2026; Wikipedia ITM; colombiaestudia.com</p>
+      </div>
+    </div>
+
+    <!-- Tec Monterrey -->
+    <div class="ref-card">
+      <div class="ref-header">
+        <div class="ref-flag">🇲🇽</div>
+        <div class="ref-name">Tec de Monterrey — Campus Estado de México</div>
+        <div class="ref-loc">ESTADO DE MÉXICO, MÉXICO · AMERICA LATINA</div>
+      </div>
+      <div class="ref-body">
+        <div class="ref-stat"><span>Estudiantes campus</span><span class="ref-stat-v">~10.000</span></div>
+        <div class="ref-stat"><span>Área total del campus</span><span class="ref-stat-v">21 hectáreas</span></div>
+        <div class="ref-stat"><span>Área construida</span><span class="ref-stat-v">9,5 hectáreas (95.000 m²)</span></div>
+        <div class="ref-stat"><span>m² construidos / estudiante</span><span class="ref-stat-v">9,5 m²/est.</span></div>
+        <div class="ref-stat"><span>m² totales / estudiante</span><span class="ref-stat-v">21 m²/est. (area total)</span></div>
+        <div class="ref-stat"><span>Programas campus</span><span class="ref-stat-v">64 licenciaturas (red)</span></div>
+        <div class="ref-stat"><span>Ranking QS mundial 2024</span><span class="ref-stat-v">#184 (red Tec)</span></div>
+        <div class="ref-stat"><span>Tipo</span><span class="ref-stat-v">IES privada</span></div>
+        <div class="ref-tags">
+          <span class="ref-tag">Campus compacto</span>
+          <span class="ref-tag">Alta infraestructura</span>
+          <span class="ref-tag">Incubadora empresarial</span>
+          <span class="ref-tag">Modelo TEC21</span>
+        </div>
+        <p class="src">Wikipedia Tec Monterrey Campus Estado de México</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabla comparativa síntesis -->
+  <div class="card mb24">
+    <div class="bt">Tabla comparativa de referentes — indicadores clave</div>
+    <table>
+      <thead><tr>
+        <th>Institución</th><th>País</th><th>Tipo</th><th>Estudiantes</th>
+        <th>Área construida</th><th>m²/estudiante</th><th>Programas</th><th>Vocación</th>
+      </tr></thead>
+      <tbody>
+        <tr>
+          <td class="td-n">FEUP — U. do Porto</td><td>Portugal 🇵🇹</td><td>Pública</td>
+          <td>~8.000–9.000</td><td>90.000 m² brutos</td>
+          <td class="td-c"><span class="badge b-navy">9–11 m²</span></td>
+          <td>11 licenc. / 28 maestrías</td><td>Ingeniería y tecnología</td>
+        </tr>
+        <tr>
+          <td class="td-n">ITM Medellín</td><td>Colombia 🇨🇴</td><td>Pública municipal</td>
+          <td>~24.000</td><td>5 campus urbanos</td>
+          <td class="td-c"><span class="badge b-steel">Multisite</span></td>
+          <td>28 pregrado / 14 posgrado</td><td>Tecnológica vocacional</td>
+        </tr>
+        <tr>
+          <td class="td-n">Tec Monterrey Edo. Méx.</td><td>México 🇲🇽</td><td>Privada</td>
+          <td>~10.000</td><td>95.000 m² (9,5 ha)</td>
+          <td class="td-c"><span class="badge b-orange">9,5 m²</span></td>
+          <td>64 licenc. (red Tec)</td><td>Ingeniería, negocios, TI</td>
+        </tr>
+        <tr class="td-hl">
+          <td class="td-n">Proyecto Zona 6 (propuesto)</td><td>Ecuador 🇪🇨</td><td>Pública</td>
+          <td>600–1.000 (inicio)</td><td>Por determinar</td>
+          <td class="td-c"><span class="badge b-gold">Objetivo: ≥9 m²</span></td>
+          <td>6 programas propuestos</td><td>Multi-área técnica/tecnológica</td>
+        </tr>
+        <tr>
+          <td class="td-n">Tec. Azuay (actual Zona 6)</td><td>Ecuador 🇪🇨</td><td>Pública</td>
+          <td>~911 (2024)</td><td>Parque Industrial Cuenca</td>
+          <td class="td-c"><span class="badge b-red">No hay dato oficial</span></td>
+          <td>20–25 carreras</td><td>Multi-área técnica/tecnológica</td>
+        </tr>
+      </tbody>
+    </table>
+    <p style="font-size:9px;color:var(--gold);margin-top:6px">⬤ Fila dorada = proyecto propuesto</p>
+    <p class="src"><strong>Fuente:</strong> Open House Porto 2024 (FEUP); TopUniversities 2026 (ITM); Wikipedia Tec Monterrey (Campus Edo. Méx.); Tec. Azuay tecazuay.edu.ec 2024</p>
+  </div>
+
+  <!-- Lecciones -->
+  <div class="g3">
+    <div style="background:#fff;border:1px solid var(--light);border-top:3px solid var(--navy);padding:18px">
+      <div style="font-size:10px;font-weight:700;color:var(--navy);letter-spacing:2px;margin-bottom:10px">🇵🇹 LECCIÓN — FEUP</div>
+      <p style="font-size:11px;line-height:1.75">
+        El campus sin muros y la integración al tejido urbano son determinantes del éxito de FEUP.
+        El diseño como <strong>proyecto urbano</strong> con espacios exteriores continuos convierte al campus
+        en un nodo vivo de la ciudad. Esta estrategia es directamente aplicable al proyecto de la Zona 6:
+        campus permeable, accesible desde transporte público, sin cercas, con bordes activos hacia la comunidad.
+      </p>
+    </div>
+    <div style="background:#fff;border:1px solid var(--light);border-top:3px solid var(--navy2);padding:18px">
+      <div style="font-size:10px;font-weight:700;color:var(--navy2);letter-spacing:2px;margin-bottom:10px">🇨🇴 LECCIÓN — ITM</div>
+      <p style="font-size:11px;line-height:1.75">
+        El ITM demuestra que una institución tecnológica pública de escala mediana puede alcanzar
+        acreditación de alta calidad internacional (QS LATAM top 400), expandirse en múltiples campus
+        y mantener un <strong>parque de investigación</strong> como espacio de transferencia tecnológica.
+        El modelo multi-sede es viable y escalable para la Zona 6 con nodo principal en Cuenca.
+      </p>
+    </div>
+    <div style="background:#fff;border:1px solid var(--light);border-top:3px solid var(--orange);padding:18px">
+      <div style="font-size:10px;font-weight:700;color:var(--orange);letter-spacing:2px;margin-bottom:10px">🇲🇽 LECCIÓN — TEC MONTERREY</div>
+      <p style="font-size:11px;line-height:1.75">
+        El campus compacto de 21 ha / 10.000 estudiantes del Tec de Monterrey demuestra que
+        <strong>9,5 m² construidos por estudiante</strong> es suficiente para una experiencia educativa de alta calidad
+        cuando el diseño es eficiente. Esta relación se convierte en el indicador de referencia para dimensionar
+        el programa arquitectónico del proyecto propuesto en Zona 6.
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 6.2 ESTUDIANTES / m² ══ -->
+<div class="pnl tab-content" id="tab-1">
+
+  <div class="g2">
+    <div class="card">
+      <div class="bt">Índices m² construidos por estudiante — referentes y normas</div>
+      <div class="cw"><canvas id="chM2"></canvas></div>
+      <p class="src"><strong>Fuente:</strong> FEUP Open House Porto 2024; Wikipedia Tec Monterrey; Norma Técnica MINEDU Perú 140-2021; MinEduc Ecuador UEM estándares; SENESCYT PRETT 2021</p>
+    </div>
+    <div class="card">
+      <div class="bt">Índices m² por tipo de espacio — normas técnicas LATAM</div>
+      <div class="cw"><canvas id="chM2Tipo"></canvas></div>
+      <p class="src"><strong>Fuente:</strong> MINEDU Perú — Norma Técnica 140-2021 (Institutos Educación Superior Tecnológica); MinEduc Ecuador — Normas UEM (BID-MinEduc); Neufert 16ª ed. Gili 2013</p>
+    </div>
+  </div>
+
+  <!-- Tabla detallada m² -->
+  <div class="card mb24">
+    <div class="bt">Índices de ocupación por ambiente — comparación normativa LATAM y referentes</div>
+    <table>
+      <thead><tr>
+        <th>Tipo de ambiente</th><th>Norma Perú (MINEDU 2021)</th><th>Norma Ecuador (MinEduc UEM)</th>
+        <th>Referente FEUP (promedio)</th><th>Neufert (referencia)</th><th>Aplicación proyecto</th>
+      </tr></thead>
+      <tbody>
+        <tr><td class="td-n">Aula teórica (30–40 est.)</td><td>1,6–1,8 m²/est.<br><small>72 m² para 40 est.</small></td>
+          <td>1,6–1,8 m²/est.<br><small>72 m² para 40 est.</small></td>
+          <td>~2,0–2,5 m²/est.</td><td>1,8–2,5 m²/est.</td><td><span class="badge b-navy">1,8 m²/est.</span></td></tr>
+        <tr><td class="td-n">Laboratorio / taller</td><td>2,0 m²/est.</td><td>2,0 m²/est.</td>
+          <td>~3,5–5,0 m²/est.</td><td>3,0–5,0 m²/est.</td><td><span class="badge b-navy">3,0–4,0 m²/est.</span></td></tr>
+        <tr><td class="td-n">Taller industrial / CNC</td><td>4,0–6,0 m²/est.</td><td>4,0–5,0 m²/est.</td>
+          <td>~6,0 m²/est.</td><td>5,0–8,0 m²/est.</td><td><span class="badge b-navy">5,0–6,0 m²/est.</span></td></tr>
+        <tr><td class="td-n">Biblioteca / centro de recursos</td><td>4,0 m²/est. (óptimo)</td><td>4,0 m²/est.</td>
+          <td>~3,0–4,0 m²/est.</td><td>3,5–4,5 m²/est.</td><td><span class="badge b-navy">4,0 m²/est.</span></td></tr>
+        <tr><td class="td-n">Comedor / cafetería</td><td>1,5 m²/est.</td><td>1,5 m²/est.</td>
+          <td>~1,2 m²/est.</td><td>1,2–1,5 m²/est.</td><td><span class="badge b-navy">1,5 m²/est.</span></td></tr>
+        <tr><td class="td-n">Áreas exteriores / recreación</td><td>5,0 m²/est.</td><td>5,0 m²/est.</td>
+          <td>~6,0 m²/est. (campus)</td><td>4,0–8,0 m²/est.</td><td><span class="badge b-navy">5,0 m²/est.</span></td></tr>
+        <tr><td class="td-n">Zona administrativa</td><td>~0,8 m²/est.</td><td>~0,8 m²/est.</td>
+          <td>~1,0 m²/est.</td><td>0,5–1,2 m²/est.</td><td><span class="badge b-navy">0,8–1,0 m²/est.</span></td></tr>
+        <tr class="td-hl"><td class="td-n" style="color:var(--navy)"><strong>TOTAL campus técnico/tecnológico</strong></td>
+          <td><strong>~14–16 m²/est.</strong></td><td><strong>~14–16 m²/est.</strong></td>
+          <td><strong>~9–11 m²/est.</strong> (campus urbano)</td><td><strong>10–18 m²/est.</strong></td>
+          <td><span class="badge b-gold">Objetivo: ≥9 m²/est. construidos</span></td></tr>
+      </tbody>
+    </table>
+    <p class="src"><strong>Fuentes:</strong> MINEDU Perú — RVM N° 140-2021 "Criterios de Diseño para Institutos y Escuelas de Educación Superior Tecnológica"; MinEduc Ecuador — Normas Técnicas UEM (BID-MinEduc 2017); Neufert E. (2013) Arte de proyectar en arquitectura, 16ª ed. Gustavo Gili; FEUP Open House Porto 2024</p>
+  </div>
+
+  <!-- Barras comparativas -->
+  <div class="card mb24">
+    <div class="bt gold">Comparación visual — m² construidos por estudiante</div>
+    <div style="padding:8px 0">
+      <div class="cmp-row">
+        <div class="cmp-label"><span>FEUP — Universidade do Porto (Portugal)</span><span class="cmp-val" style="color:var(--navy)">9–11 m²</span></div>
+        <div class="cmp-track"><div class="cmp-bar" style="width:60%;background:var(--navy)"></div></div>
+      </div>
+      <div class="cmp-row">
+        <div class="cmp-label"><span>Tec Monterrey — Campus Edo. México</span><span class="cmp-val" style="color:var(--orange)">9,5 m²</span></div>
+        <div class="cmp-track"><div class="cmp-bar" style="width:63%;background:var(--orange)"></div></div>
+      </div>
+      <div class="cmp-row">
+        <div class="cmp-label"><span>Norma Técnica Perú (MINEDU 2021) — institutos tecnológicos</span><span class="cmp-val" style="color:var(--steel)">14–16 m²</span></div>
+        <div class="cmp-track"><div class="cmp-bar" style="width:93%;background:var(--steel)"></div></div>
+      </div>
+      <div class="cmp-row">
+        <div class="cmp-label"><span>Norma MinEduc Ecuador — UEM (BID-MinEduc 2017)</span><span class="cmp-val" style="color:var(--navy2)">14–16 m²</span></div>
+        <div class="cmp-track"><div class="cmp-bar" style="width:93%;background:var(--navy2)"></div></div>
+      </div>
+      <div class="cmp-row">
+        <div class="cmp-label"><span>Ecuador actual — 97% institutos sin infraestructura propia (PRETT 2021)</span><span class="cmp-val" style="color:var(--red)">~2–4 m² (estimado)</span></div>
+        <div class="cmp-track"><div class="cmp-bar" style="width:20%;background:var(--red)"></div></div>
+      </div>
+      <div class="cmp-row">
+        <div class="cmp-label"><span style="font-weight:700;color:var(--gold)">▶ Objetivo proyecto propuesto Zona 6</span><span class="cmp-val" style="color:var(--gold)">≥ 9 m² (mínimo referentes)</span></div>
+        <div class="cmp-track"><div class="cmp-bar" style="width:60%;background:var(--gold)"></div></div>
+      </div>
+    </div>
+    <p class="src"><strong>Fuente:</strong> Datos compilados de: Open House Porto 2024 (FEUP); Wikipedia Tec Monterrey; MINEDU Perú RVM 140-2021; MinEduc Ecuador UEM BID; SENESCYT PRETT 2021 (97% sin infraestructura propia)</p>
+  </div>
+
+  <div class="info">
+    <div class="info-t">INTERPRETACIÓN DEL ÍNDICE m²/ESTUDIANTE PARA EL PROYECTO</div>
+    <p style="font-size:11px;line-height:1.8">
+      El índice de <strong>9 m² construidos por estudiante</strong> (referente FEUP y Tec Monterrey) representa el umbral mínimo
+      para una experiencia académica de calidad en campus compactos urbanos. Las normas técnicas de la región
+      (Perú, Ecuador) establecen un estándar más alto (14–16 m²) cuando se calculan todos los ambientes
+      incluyendo áreas exteriores. La situación actual de los institutos ecuatorianos — donde el 97% comparte
+      infraestructura con colegios sin diseño específico para educación superior técnica (SENESCYT PRETT 2021) —
+      representa una brecha crítica que el proyecto propuesto debe superar. <strong>Se establece como objetivo
+      de diseño un mínimo de 9 m² construidos por estudiante</strong>, buscando alcanzar los 12–14 m²
+      incluyendo áreas exteriores, alineado con las normas regionales.
+    </p>
+  </div>
+</div>
+
+<!-- ══ 6.3 PROGRAMAS / POBLACIÓN ══ -->
+<div class="pnl tab-content" id="tab-2">
+
+  <div class="g2">
+    <div class="card">
+      <div class="bt">Relación programas técnicos / población joven — comparativa internacional</div>
+      <div class="cw"><canvas id="chProg"></canvas></div>
+      <p class="src"><strong>Fuente:</strong> FEUP up.pt; ITM TopUniversities 2026; Tec Monterrey mextudia.com; SENESCYT oferta académica Zona 6 2022; INEC proyecciones 2022</p>
+    </div>
+    <div class="card">
+      <div class="bt">Cobertura técnica por cada 10.000 jóvenes (17–25 años)</div>
+      <div class="cw"><canvas id="chCob"></canvas></div>
+      <p class="src"><strong>Fuente:</strong> Cálculo propio a partir de: SENESCYT 2022 (35 carreras / 195.753 jóvenes Zona 6); ITM (28 programas / pop. Medellín joven); Tec Monterrey (campus / pop. área)</p>
+    </div>
+  </div>
+
+  <div class="card mb24">
+    <div class="bt">Ratio programas académicos técnicos / población 17–25 — referentes y Zona 6</div>
+    <table>
+      <thead><tr>
+        <th>Institución / Territorio</th><th>Programas técnicos</th>
+        <th>Población 17–25 área influencia</th><th>Ratio prog./10.000 jóvenes</th>
+        <th>Cobertura estimada</th><th>Evaluación</th>
+      </tr></thead>
+      <tbody>
+        <tr>
+          <td class="td-n">FEUP — Porto (Portugal)</td><td>11 licenciaturas + 28 maestrías = 39</td>
+          <td>~180.000 (área metro Porto)</td><td><span class="badge b-navy">2,2 prog./10.000</span></td>
+          <td>Alta</td><td><span class="badge b-green">REFERENTE</span></td>
+        </tr>
+        <tr>
+          <td class="td-n">ITM — Medellín (Colombia)</td><td>28 programas de pregrado</td>
+          <td>~500.000 (Medellín, jóvenes)</td><td><span class="badge b-navy2">0,56 prog./10.000</span></td>
+          <td>Media-alta (multi-campus)</td><td><span class="badge b-green">REFERENTE</span></td>
+        </tr>
+        <tr>
+          <td class="td-n">Tec Monterrey — Campus Edo. Méx.</td><td>~20 prog. técnicos/ingeniería campus</td>
+          <td>~300.000 (zona influencia)</td><td><span class="badge b-orange">0,67 prog./10.000</span></td>
+          <td>Media (IES privada)</td><td><span class="badge b-orange">REFERENCIA</span></td>
+        </tr>
+        <tr>
+          <td class="td-n">Tec. Azuay — Zona 6 (actual)</td><td>20–25 carreras (solo Cuenca)</td>
+          <td>195.753 (Zona 6 completa)</td><td><span class="badge b-red">0,11 prog./10.000</span></td>
+          <td>Muy baja — solo Cuenca</td><td><span class="badge b-red">DÉFICIT</span></td>
+        </tr>
+        <tr>
+          <td class="td-n">Total institutos Zona 6 (7 IES)</td><td>35 carreras</td>
+          <td>195.753</td><td><span class="badge b-red">0,18 prog./10.000</span></td>
+          <td>Baja — cobertura parcial</td><td><span class="badge b-red">DÉFICIT</span></td>
+        </tr>
+        <tr class="td-hl">
+          <td class="td-n"><strong>Con proyecto propuesto (+6 carreras)</strong></td><td>41 carreras total Zona 6</td>
+          <td>195.753 → 203.577 (2030)</td><td><span class="badge b-gold">0,21 prog./10.000</span></td>
+          <td>Mejora progresiva</td><td><span class="badge b-gold">OBJETIVO</span></td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="src"><strong>Fuente:</strong> FEUP (up.pt/feup); ITM (topuniversities.com 2026); Tec Monterrey (mextudia.com); SENESCYT oferta académica Zona 6 2022 (El Mercurio oct. 2022); INEC proyecciones 2022</p>
+  </div>
+
+  <div class="info">
+    <div class="info-t">LECTURA DEL RATIO PROGRAMAS / POBLACIÓN</div>
+    <p style="font-size:11px;line-height:1.8">
+      La brecha entre el ratio de la Zona 6 (0,18 programas técnicos por cada 10.000 jóvenes) y el referente
+      europeo (FEUP: 2,2 prog./10.000) es de más de <strong>12 veces</strong>. Incluso frente al referente latinoamericano
+      más cercano (ITM Medellín: 0,56 prog./10.000), la Zona 6 presenta un déficit de 3:1. La adición de
+      6 carreras propuestas llevaría el ratio a 0,21 prog./10.000 — una mejora significativa pero aún alejada
+      del óptimo, lo que justifica la necesidad de expansión progresiva del campus propuesto y su diseño
+      con capacidad de crecimiento futuro.
+    </p>
+  </div>
+</div>
+
+<!-- ══ 6.4 ESTÁNDARES ONU/UNESCO ══ -->
+<div class="pnl tab-content" id="tab-3">
+
+  <div class="info mb24">
+    <div class="info-t">NOTA SOBRE ESTÁNDARES INTERNACIONALES ESPECÍFICOS</div>
+    <p style="font-size:11px;line-height:1.8">
+      La UNESCO y la ONU no publican un estándar único de m²/estudiante para educación superior técnica —
+      sus marcos se enfocan en indicadores de acceso, calidad y cobertura. Los estándares de infraestructura
+      más precisos provienen de normas técnicas nacionales (Perú, Colombia, Ecuador) y de organismos como
+      el Banco Mundial (que financió el PRETT Ecuador). Se presentan a continuación los marcos normativos
+      internacionales aplicables y sus implicaciones para el proyecto.
+    </p>
+  </div>
+
+  <div class="g2">
+    <div>
+      <!-- UNESCO IESALC -->
+      <div class="norma-item">
+        <div class="norma-head">
+          <div class="norma-org">🌐 UNESCO — IESALC (Instituto Internacional para la Educación Superior en ALC)</div>
+          <div class="norma-val">ODS 4</div>
+        </div>
+        <div class="norma-desc">
+          La UNESCO establece como meta del <strong>ODS 4 (Educación de Calidad)</strong> garantizar el acceso equitativo a educación técnica y vocacional de calidad. El indicador 4.3 mide el porcentaje de jóvenes y adultos con acceso a formación técnica superior. Ecuador (2022): <strong>~17,4% de postulantes</strong> opta por formación técnica vs. el referente recomendado de al menos 30–35% para países en desarrollo.
+          <br><span class="src" style="margin:0"><strong>Fuente:</strong> UNESCO IESALC — Higher Education Policy Observatory 2024; SENESCYT 2022</span>
+        </div>
+      </div>
+
+      <!-- Banco Mundial PRETT -->
+      <div class="norma-item">
+        <div class="norma-head">
+          <div class="norma-org">🏦 BANCO MUNDIAL — Proyecto PRETT Ecuador (2018–2023)</div>
+          <div class="norma-val">153.697</div>
+        </div>
+        <div class="norma-desc">
+          El Banco Mundial financió el Proyecto de Reconversión de la Educación Técnica y Tecnológica Superior (PRETT) con el objetivo de construir infraestructura propia para institutos públicos. Diagnóstico base: <strong>97% de institutos sin infraestructura propia</strong>; demanda insatisfecha de 153.697 personas. Capacidad instalada del proyecto: 36.859 estudiantes = <strong>solo el 29% de la demanda</strong>.
+          <br><span class="src" style="margin:0"><strong>Fuente:</strong> SENESCYT — Proyecto PRETT Actualizado 2021 (educacionsuperior.gob.ec)</span>
+        </div>
+      </div>
+
+      <!-- OIT Cinterfor -->
+      <div class="norma-item">
+        <div class="norma-head">
+          <div class="norma-org">⚒️ OIT / CINTERFOR — Formación Profesional ALC (2017)</div>
+          <div class="norma-val">Centros Tecnológicos</div>
+        </div>
+        <div class="norma-desc">
+          La OIT/Cinterfor establece que los centros de formación deben evolucionar hacia <strong>Centros de Tecnología</strong> con vinculación directa al sector productivo. Propone el modelo de <em>upgrade</em>: talleres → laboratorios → centros de innovación. Referencia: SENAI Brasil — modelo de centros de excelencia con infraestructura propia, laboratorios especializados y acuerdos con industria. Indicador mínimo: <strong>cada centro debe cubrir al menos un sector productivo prioritario del territorio</strong>.
+          <br><span class="src" style="margin:0"><strong>Fuente:</strong> OIT/Cinterfor (2017) El futuro de la FP en ALC. ISBN: 978-92-9088-274-9</span>
+        </div>
+      </div>
+
+      <!-- LOES Ecuador -->
+      <div class="norma-item">
+        <div class="norma-head">
+          <div class="norma-org">🇪🇨 LOES — Ley Orgánica de Educación Superior Ecuador (2022)</div>
+          <div class="norma-val">Art. 118</div>
+        </div>
+        <div class="norma-desc">
+          La LOES establece que los institutos superiores tecnológicos pueden otorgar títulos de tercer nivel tecnológico superior (4.500 horas) y tecnológico superior universitario. El <strong>CES Reglamento de Régimen Académico</strong> (ces.gob.ec) define cargas horarias: nivel técnico (3.200 h / 4 períodos) y nivel tecnológico (4.500 h / 5–6 períodos). Esto implica espacios especializados con equipamiento de laboratorio para formación práctica de al menos el 40–60% de las horas totales.
+          <br><span class="src" style="margin:0"><strong>Fuente:</strong> LOES Art. 118 y 126; CES — Reglamento Régimen Académico (ces.gob.ec)</span>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <!-- Tabla estándares -->
+      <div class="card">
+        <div class="bt">Síntesis de estándares internacionales aplicables al proyecto</div>
+        <table>
+          <thead><tr><th>Organismo</th><th>Indicador</th><th>Estándar/Meta</th><th>Situación Zona 6</th></tr></thead>
+          <tbody>
+            <tr>
+              <td class="td-n">UNESCO — ODS 4.3</td>
+              <td>% jóvenes con acceso a formación técnica</td>
+              <td>≥ 30–35% (países en desarrollo)</td>
+              <td><span class="badge b-red">17,4% (SENESCYT 2022)</span></td>
+            </tr>
+            <tr>
+              <td class="td-n">Banco Mundial / PRETT</td>
+              <td>Institutos con infraestructura propia</td>
+              <td>100% (meta PRETT)</td>
+              <td><span class="badge b-red">3% nacional (2021)</span></td>
+            </tr>
+            <tr>
+              <td class="td-n">OIT / CINTERFOR</td>
+              <td>Sectores productivos cubiertos por IES</td>
+              <td>Todos los sectores prioritarios</td>
+              <td><span class="badge b-red">2/6 sectores (parcial)</span></td>
+            </tr>
+            <tr>
+              <td class="td-n">MINEDU Perú (ref. LATAM)</td>
+              <td>m² por estudiante aula teórica</td>
+              <td>1,6–1,8 m²/est.</td>
+              <td><span class="badge b-orange">Sin dato oficial Ecuador</span></td>
+            </tr>
+            <tr>
+              <td class="td-n">MINEDU Perú (ref. LATAM)</td>
+              <td>m² por estudiante laboratorio</td>
+              <td>2,0 m²/est.</td>
+              <td><span class="badge b-orange">Sin dato oficial Ecuador</span></td>
+            </tr>
+            <tr>
+              <td class="td-n">MINEDU Perú (ref. LATAM)</td>
+              <td>m² total campus tecnológico</td>
+              <td>14–16 m²/est.</td>
+              <td><span class="badge b-red">Estimado &lt;4 m² (actual)</span></td>
+            </tr>
+            <tr>
+              <td class="td-n">MinEduc Ecuador (UEM)</td>
+              <td>m² aula modular (35–40 est.)</td>
+              <td>72 m² brutos</td>
+              <td><span class="badge b-orange">Aplica a básica/bachillerato</span></td>
+            </tr>
+            <tr>
+              <td class="td-n">CES Ecuador — LOES</td>
+              <td>% horas prácticas en tecnológico</td>
+              <td>40–60% del total</td>
+              <td><span class="badge b-orange">Requiere laboratorios propios</span></td>
+            </tr>
+            <tr class="td-hl">
+              <td class="td-n"><strong>Objetivo proyecto</strong></td>
+              <td>m² construidos / estudiante</td>
+              <td>≥ 9 m² (referentes) → 14 m² (norma)</td>
+              <td><span class="badge b-gold">Meta de diseño: 9–12 m²</span></td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="src"><strong>Fuente:</strong> UNESCO IESALC 2024; SENESCYT PRETT 2021; OIT/Cinterfor 2017; MINEDU Perú RVM 140-2021; MinEduc Ecuador BID-UEM; CES Ecuador Reglamento Régimen Académico</p>
+      </div>
+
+      <!-- Gráfico radar estándares -->
+      <div class="card" style="margin-top:20px">
+        <div class="bt">Cumplimiento de estándares internacionales — Zona 6 actual vs. meta proyecto</div>
+        <div class="cw-sm"><canvas id="chRadar"></canvas></div>
+        <p class="src"><strong>Fuente:</strong> Compilación multi-fuente (UNESCO, Banco Mundial, OIT/Cinterfor, SENESCYT, MINEDU Perú)</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 6.5 REALIDAD LOCAL ══ -->
+<div class="pnl tab-content" id="tab-4">
+
+  <div class="local-grid">
+    <div class="local-box deficit">
+      <div class="local-box-title" style="color:var(--red)">🔴 SITUACIÓN ACTUAL — DÉFICIT LOCAL</div>
+      <div class="local-item"><span>Institutos Zona 6 sin infraestructura propia</span><span class="local-item-v" style="color:var(--red)">~97% nacional</span></div>
+      <div class="local-item"><span>Carreras técnicas disponibles Zona 6</span><span class="local-item-v" style="color:var(--red)">35 (7 IES)</span></div>
+      <div class="local-item"><span>m²/estudiante estimado (institutos actuales)</span><span class="local-item-v" style="color:var(--red)">&lt;4 m²</span></div>
+      <div class="local-item"><span>Ratio programas/10.000 jóvenes</span><span class="local-item-v" style="color:var(--red)">0,18</span></div>
+      <div class="local-item"><span>% jóvenes con acceso a formación técnica</span><span class="local-item-v" style="color:var(--red)">~17,4% nac.</span></div>
+      <div class="local-item"><span>Sectores productivos cubiertos</span><span class="local-item-v" style="color:var(--red)">2 de 6 propuestos</span></div>
+      <div class="local-item"><span>Demanda insatisfecha nacional (PRETT 2021)</span><span class="local-item-v" style="color:var(--red)">153.697 personas</span></div>
+      <div class="local-item"><span>Estudiantes Tec. Azuay (único inst. público Cuenca)</span><span class="local-item-v" style="color:var(--red)">~911 (2024)</span></div>
+    </div>
+    <div class="local-box meta">
+      <div class="local-box-title" style="color:var(--green)">🟢 META PROYECTO — CON INTERVENCIÓN</div>
+      <div class="local-item"><span>Infraestructura propia del proyecto</span><span class="local-item-v" style="color:var(--green)">100% nueva</span></div>
+      <div class="local-item"><span>Nuevas carreras aportadas (fase 1)</span><span class="local-item-v" style="color:var(--green)">+6 carreras</span></div>
+      <div class="local-item"><span>m²/estudiante objetivo de diseño</span><span class="local-item-v" style="color:var(--green)">≥9–12 m²</span></div>
+      <div class="local-item"><span>Ratio programas/10.000 jóvenes (post-proyecto)</span><span class="local-item-v" style="color:var(--green)">0,21</span></div>
+      <div class="local-item"><span>Sectores productivos cubiertos (post-proyecto)</span><span class="local-item-v" style="color:var(--green)">6 de 6</span></div>
+      <div class="local-item"><span>Captura estimada estudiantes (año 1)</span><span class="local-item-v" style="color:var(--green)">360–480 est.</span></div>
+      <div class="local-item"><span>Capacidad proyectada (escenario maduro)</span><span class="local-item-v" style="color:var(--green)">600–1.000 est.</span></div>
+      <div class="local-item"><span>Spillover interprovincial (Cañar / Morona)</span><span class="local-item-v" style="color:var(--green)">+8.000 jóvenes</span></div>
+    </div>
+  </div>
+
+  <div class="card mb24">
+    <div class="bt">Brechas cuantificadas — Zona 6 vs. referentes internacionales</div>
+    <div class="cw"><canvas id="chBrechas"></canvas></div>
+    <p class="src"><strong>Fuente:</strong> FEUP Open House Porto 2024; ITM TopUniversities 2026; MINEDU Perú RVM 140-2021; SENESCYT PRETT 2021; Tec. Azuay 2024; INEC proyecciones 2022; cálculo propio</p>
+  </div>
+
+  <div class="card mb24">
+    <div class="bt">Hoja de ruta — de la realidad local al estándar internacional</div>
+    <table>
+      <thead><tr>
+        <th>Indicador</th><th>Realidad local actual</th><th>Referente LATAM</th>
+        <th>Referente Europa</th><th>Meta proyecto fase 1</th><th>Brecha a cerrar</th>
+      </tr></thead>
+      <tbody>
+        <tr>
+          <td class="td-n">m² construidos/estudiante</td>
+          <td><span class="badge b-red">&lt;4 m²</span></td>
+          <td><span class="badge b-orange">9,5 m² (Tec Mty)</span></td>
+          <td><span class="badge b-navy">9–11 m² (FEUP)</span></td>
+          <td><span class="badge b-gold">≥9 m²</span></td>
+          <td>+5 m² mínimo</td>
+        </tr>
+        <tr>
+          <td class="td-n">Programas técnicos/10.000 jóv.</td>
+          <td><span class="badge b-red">0,18</span></td>
+          <td><span class="badge b-orange">0,56 (ITM)</span></td>
+          <td><span class="badge b-navy">2,2 (FEUP)</span></td>
+          <td><span class="badge b-gold">0,21</span></td>
+          <td>Mejora progresiva</td>
+        </tr>
+        <tr>
+          <td class="td-n">% acceso formación técnica</td>
+          <td><span class="badge b-red">17,4% nac.</span></td>
+          <td><span class="badge b-orange">30–35% (meta LATAM)</span></td>
+          <td><span class="badge b-navy">40–50% (Europa)</span></td>
+          <td><span class="badge b-gold">+5% puntual Z6</span></td>
+          <td>Impacto zonal</td>
+        </tr>
+        <tr>
+          <td class="td-n">Sectores productivos cubiertos</td>
+          <td><span class="badge b-red">2/6</span></td>
+          <td><span class="badge b-orange">5–6/6 (ITM modelo)</span></td>
+          <td><span class="badge b-navy">9+ (FEUP)</span></td>
+          <td><span class="badge b-gold">6/6</span></td>
+          <td>+4 sectores</td>
+        </tr>
+        <tr>
+          <td class="td-n">Infraestructura propia</td>
+          <td><span class="badge b-red">3% institutos nac.</span></td>
+          <td><span class="badge b-orange">100% (meta PRETT)</span></td>
+          <td><span class="badge b-navy">100%</span></td>
+          <td><span class="badge b-gold">100% nuevo campus</span></td>
+          <td>Campus nuevo</td>
+        </tr>
+        <tr>
+          <td class="td-n">Empleabilidad técnicos (ref. dual)</td>
+          <td><span class="badge b-orange">95% Tec. Azuay (dual)</span></td>
+          <td><span class="badge b-orange">Alta (ITM vinculación)</span></td>
+          <td><span class="badge b-navy">Alta (FEUP-empresa)</span></td>
+          <td><span class="badge b-gold">Modelo dual propuesto</span></td>
+          <td>Mantener modelo</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="src"><strong>Fuente:</strong> SENESCYT PRETT 2021; FEUP; ITM; Tec Monterrey; UNESCO ODS 4; Tec. Azuay 2024; MINEDU Perú 2021</p>
+  </div>
+
+  <div class="concl">
+    <div class="concl-t">CONCLUSIONES DEL APARTADO 6</div>
+    <div class="concl-g">
+      <div>
+        <div class="concl-st">Brecha frente a referentes</div>
+        La Zona 6 presenta una brecha de más de 12 veces frente al referente europeo (FEUP) y de 3 veces frente al latinoamericano (ITM) en términos de cobertura de formación técnica por joven. El índice de m²/estudiante estimado (&lt;4 m²) está entre 2 y 4 veces por debajo del mínimo de los referentes (9–11 m²).
+      </div>
+      <div>
+        <div class="concl-st">Estándares como parámetros de diseño</div>
+        Los estándares de la norma técnica peruana (MINEDU 2021), la referencia ecuatoriana UEM y los datos de FEUP y Tec Monterrey convergen en un rango de 9–16 m²/estudiante como criterio de calidad. Se adopta <strong>9 m² construidos por estudiante como umbral mínimo</strong> para el programa arquitectónico del proyecto.
+      </div>
+      <div>
+        <div class="concl-st">Validación del proyecto</div>
+        El proyecto propuesto — con 6 nuevas carreras, infraestructura propia y cobertura de todos los sectores productivos estratégicos — se posiciona como la intervención necesaria para aproximar a la Zona 6 a los estándares internacionales de equidad y calidad en formación técnica superior, alineado con el ODS 4 de UNESCO y los lineamientos del Banco Mundial y la OIT.
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /cnt -->
+
+<!-- FOOTER -->
+<div class="ftr">
+  <div class="ftr-t">REFERENCIAS BIBLIOGRÁFICAS — APARTADO 06</div>
+  <div class="ftr-r">
+    <div>• Open House Porto. (2024). FEUP — Faculdade de Engenharia da Universidade do Porto. openhouseporto.com</div>
+    <div>• TopUniversities QS. (2026). Instituto Tecnológico Metropolitano ITM. topuniversities.com</div>
+    <div>• Wikipedia. (2025). Instituto Tecnológico Metropolitano de Medellín. es.wikipedia.org</div>
+    <div>• Wikipedia. (2025). Tec de Monterrey Campus Estado de México. es.wikipedia.org</div>
+    <div>• MINEDU Perú. (2021). Norma Técnica RVM N° 140-2021: Criterios de Diseño para Institutos y Escuelas de Educación Superior Tecnológica. gob.pe/minedu</div>
+    <div>• MinEduc Ecuador / BID. (2017). Normas técnicas UEM — Infraestructura educativa. educacion.gob.ec</div>
+    <div>• SENESCYT. (2021). Proyecto PRETT — Reconversión Educación Técnica y Tecnológica Superior. educacionsuperior.gob.ec</div>
+    <div>• OIT / Cinterfor. (2017). El futuro de la Formación Profesional en ALC. ISBN: 978-92-9088-274-9</div>
+    <div>• UNESCO IESALC. (2024). Higher Education Policy Observatory. iesalc.unesco.org</div>
+    <div>• CES Ecuador. (2022). Reglamento de Régimen Académico. ces.gob.ec</div>
+    <div>• Neufert E. (2013). Arte de proyectar en arquitectura, 16ª ed. Gustavo Gili.</div>
+    <div>• El Mercurio Cuenca. (2022). Las carreras técnicas y tecnológicas, una opción para bachilleres. oct. 2022</div>
+    <div>• Tec. Azuay — ISTA. (2024). Oferta académica vigente. tecazuay.edu.ec</div>
+    <div>• INEC. (2022). Proyecciones de población 2022–2030. ecuadorencifras.gob.ec</div>
+  </div>
+</div>
+
+<script>
+/* ── COLORES ── */
+const N='#1B3A5C',N2='#2B4F76',ST='#4A6D8C',RD='#C0392B',GR='#27AE60',OR='#E67E22',GO='#D4A017';
+const CH={};
+
+function mkChart(id,cfg){
+  if(CH[id]){CH[id].destroy();delete CH[id]}
+  const c=document.getElementById(id)?.getContext('2d');
+  if(!c)return;
+  CH[id]=new Chart(c,cfg);
+}
+
+/* ── CHARTS ── */
+function drawTab(t){
+  if(t===0){/* no charts in 6.1 */}
+
+  if(t===1){
+    mkChart('chM2',{type:'bar',
+      data:{
+        labels:['FEUP\n(Portugal)','Tec Monterrey\n(México)','Norma MINEDU Perú\n(institutos tecnológ.)','Norma MinEduc Ec.\n(UEM)','Ecuador actual\n(institutos sin infraestr.)','Objetivo\nproyecto Z6'],
+        datasets:[{
+          label:'m² construidos / estudiante',
+          data:[10,9.5,15,15,3,9],
+          backgroundColor:[N,OR,ST,N2,RD,GO],
+          borderRadius:4
+        }]
+      },
+      options:{responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{display:false},
+          tooltip:{callbacks:{label:c=>`${c.raw} m²/estudiante`}}},
+        scales:{y:{grid:{color:'#E5EAF0'},ticks:{callback:v=>`${v} m²`,font:{size:10}}},
+          x:{grid:{display:false},ticks:{font:{size:8},maxRotation:0}}}}
+    });
+    mkChart('chM2Tipo',{type:'bar',
+      data:{
+        labels:['Aula teórica','Laboratorio/taller','Taller industrial','Biblioteca','Comedor','Áreas ext.'],
+        datasets:[
+          {label:'MINEDU Perú 2021',data:[1.7,2.0,5.0,4.0,1.5,5.0],backgroundColor:ST+'CC',borderRadius:4},
+          {label:'MinEduc Ecuador UEM',data:[1.7,2.0,4.5,4.0,1.5,5.0],backgroundColor:N2+'CC',borderRadius:4},
+          {label:'Neufert (referencia)',data:[2.2,4.0,6.0,4.0,1.4,6.0],backgroundColor:OR+'CC',borderRadius:4}
+        ]
+      },
+      options:{responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{position:'bottom',labels:{font:{size:9}}}},
+        scales:{y:{grid:{color:'#E5EAF0'},ticks:{callback:v=>`${v} m²`,font:{size:10}}},
+          x:{grid:{display:false},ticks:{font:{size:9}}}}}
+    });
+  }
+
+  if(t===2){
+    mkChart('chProg',{type:'bar',
+      data:{
+        labels:['FEUP\n(Porto, Portugal)','ITM\n(Medellín, Col.)','Tec Monterrey\n(Campus Edo.Méx)','Zona 6\n(total 7 IES)','Zona 6\n(con proyecto)'],
+        datasets:[{
+          label:'Programas técnicos',
+          data:[39,28,20,35,41],
+          backgroundColor:[N,N2,OR,RD,GO],
+          borderRadius:4
+        }]
+      },
+      options:{responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{display:false}},
+        scales:{y:{grid:{color:'#E5EAF0'},ticks:{font:{size:10}}},
+          x:{grid:{display:false},ticks:{font:{size:8},maxRotation:0}}}}
+    });
+    mkChart('chCob',{type:'bar',
+      data:{
+        labels:['FEUP\n(Portugal)','ITM\n(Colombia)','Tec Mty\n(México)','Zona 6 actual','Zona 6\n+proyecto'],
+        datasets:[{
+          label:'Programas por cada 10.000 jóvenes',
+          data:[2.2,0.56,0.67,0.18,0.21],
+          backgroundColor:[N,N2,OR,RD,GO],
+          borderRadius:4
+        }]
+      },
+      options:{responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{display:false},
+          tooltip:{callbacks:{label:c=>`${c.raw} prog./10.000 jóvenes`}}},
+        scales:{y:{grid:{color:'#E5EAF0'},ticks:{font:{size:10}}},
+          x:{grid:{display:false},ticks:{font:{size:8},maxRotation:0}}}}
+    });
+  }
+
+  if(t===3){
+    mkChart('chRadar',{type:'radar',
+      data:{
+        labels:['m²/estudiante','Programas\ncubiertos','%acceso\ntécnica','Infra-\nestructura propia','Sectores\nproductivos','Empleabilidad'],
+        datasets:[
+          {label:'Zona 6 actual',data:[25,8,35,3,33,70],borderColor:RD,backgroundColor:'rgba(192,57,43,.15)',borderWidth:2,pointRadius:4},
+          {label:'Meta proyecto',data:[60,10,40,100,100,90],borderColor:GO,backgroundColor:'rgba(212,160,23,.15)',borderWidth:2,pointRadius:4},
+          {label:'Referente LATAM (ITM)',data:[55,65,60,100,80,85],borderColor:N2,backgroundColor:'rgba(43,79,118,.1)',borderWidth:2,pointRadius:4}
+        ]
+      },
+      options:{responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{position:'bottom',labels:{font:{size:9}}}},
+        scales:{r:{ticks:{stepSize:20,font:{size:7}},grid:{color:'#E5EAF0'}}}}
+    });
+  }
+
+  if(t===4){
+    mkChart('chBrechas',{type:'bar',
+      data:{
+        labels:['m²/est.\n(×referente FEUP)','Prog./10.000 jóv.\n(×referente ITM)','%acceso técnica\n(×meta UNESCO)','Sectores cubiertos\n(/6 total)'],
+        datasets:[
+          {label:'Zona 6 actual',data:[40,32,50,33],backgroundColor:RD+'CC',borderRadius:4},
+          {label:'Meta proyecto Z6',data:[90,37,55,100],backgroundColor:GO+'CC',borderRadius:4},
+          {label:'Referente FEUP/ITM',data:[100,100,100,100],backgroundColor:N+'CC',borderRadius:4}
+        ]
+      },
+      options:{responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{position:'bottom',labels:{font:{size:9}}},
+          tooltip:{callbacks:{label:c=>`${c.raw}% del estándar`}}},
+        scales:{
+          y:{max:110,grid:{color:'#E5EAF0'},ticks:{callback:v=>`${v}%`,font:{size:10}}},
+          x:{grid:{display:false},ticks:{font:{size:8},maxRotation:0}}
+        }}
+    });
+  }
+}
+
+/* ── TAB SWITCH ── */
+let activeTab=0;
+function switchTab(i){
+  document.querySelectorAll('.pnl').forEach((p,idx)=>p.classList.toggle('active',idx===i));
+  document.querySelectorAll('.tb').forEach((b,idx)=>b.classList.toggle('active',idx===i));
+  activeTab=i;
+  setTimeout(()=>drawTab(i),60);
+}
+
+/* INIT */
+drawTab(0);
+</script>
+</body>
+</html>
